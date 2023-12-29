@@ -17,7 +17,7 @@ def update(dcClient: discord.Client, dbConnection: sqlite3.Connection):
     for streamerId, status in database.getStreamers(dbConnection):
         streamInfo = twitch_api.getStreamInfo(twitch_api.clientId, twitch_api.accessToken, streamerId)
         if streamInfo is None:
-            if status != -1:
+            if status != "-1":
                 database.updateStreamerStatus(dbConnection, streamerId, -1)
         elif status != str(streamInfo['game_id']):
             database.updateStreamerStatus(dbConnection, streamerId, streamInfo['game_id'])
@@ -37,5 +37,8 @@ def run(dcClient: discord.Client):
     print(f"Update Loop Starting {datetime.datetime.now()}")
     with database.getConnection("data.db") as dbConnection:
         while True:
-            update(dcClient, dbConnection)
+            try:
+                update(dcClient, dbConnection)
+            except Exception as ex:
+                print(f"Update failed - {datetime.datetime.now()}: {ex}")
             time.sleep(updateDelay)

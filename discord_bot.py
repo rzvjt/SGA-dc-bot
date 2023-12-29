@@ -5,13 +5,17 @@ intents.message_content = True
 intents.dm_messages = True
 client = discord.Client(intents=intents)
 dbConnection = database.getConnection("data.db")
+updateThread = None
 
 
 
 @client.event
 async def on_ready():
+    global updateThread
     print(f"Bot Ready {datetime.datetime.now()}")
-    threading.Thread(target=update.run, args=(client, )).start()
+    if updateThread is None:
+        updateThread = threading.Thread(target=update.run, args=(client, ), daemon=True)
+        updateThread.start()
 
 
 async def getStreamerId(message: discord.Message, streamerName: str):
@@ -102,7 +106,11 @@ def appendStreamerGames(streamersList: dict, gameNameCache: dict, streamerName: 
 
 async def watchedList(message: discord.Message):
     streamerName = message.content.strip().removeprefix("!tsga list").strip()
-    streamerId = None if streamerName == "" else await getStreamerId(message, streamerName)
+    streamerId = None
+    if streamerName != "":
+        streamerId = await getStreamerId(message, streamerName)
+        if streamerId is None:
+            return
     streamersList, gameNameCache = dict(), dict()
     for streamerId, gameIds in database.listForUser(dbConnection, message.author.id, streamerId).items():
         streamerName = twitch_api.getStreamerName(twitch_api.clientId, twitch_api.accessToken, streamerId)

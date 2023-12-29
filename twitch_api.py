@@ -1,5 +1,7 @@
 import requests, tokens, datetime
 
+TIMEOUT = 10
+
 def getAccessToken(clientId, clientSecret):
     url = 'https://id.twitch.tv/oauth2/token'
     payload = {
@@ -7,7 +9,7 @@ def getAccessToken(clientId, clientSecret):
         'client_secret': clientSecret, 
         'grant_type': 'client_credentials'
     }
-    response = requests.post(url, data=payload)
+    response = requests.post(url, data=payload, timeout=TIMEOUT)
     if response.status_code == 200:
         return response.json()['access_token']
     raise Exception(f"Error: {response.status_code} - {response.text}")
@@ -27,7 +29,7 @@ def getStreamInfo(clientId, accessToken, userId):
         'Authorization': f'Bearer {accessToken}'
     }
     params = {'user_id': userId}
-    response = requests.get(streams_url, headers=headers, params=params)
+    response = requests.get(streams_url, headers=headers, params=params, timeout=TIMEOUT)
     if response.status_code == 200:
         streamData = response.json()['data']
         if streamData:
@@ -43,7 +45,7 @@ def getGameId(clientId, accessToken, gameName):
         'Authorization': f'Bearer {accessToken}'
     }
     params = {'name': gameName}    
-    response = requests.get(url, headers=headers, params=params)
+    response = requests.get(url, headers=headers, params=params, timeout=TIMEOUT)
     if response.status_code == 200:
         gameData = response.json()['data']
         if gameData:
@@ -59,7 +61,7 @@ def getGameName(clientId, accessToken, gameId):
         'Authorization': f'Bearer {accessToken}'
     }
     params = {'id': gameId}
-    response = requests.get(url, headers=headers, params=params)
+    response = requests.get(url, headers=headers, params=params, timeout=TIMEOUT)
     if response.status_code == 200:
         gameData = response.json()['data']
         if gameData:
@@ -75,7 +77,7 @@ def getStreamerId(clientId, accessToken, streamerLogin):
         'Authorization': f'Bearer {accessToken}'
     }
     params = {'login': streamerLogin}
-    response = requests.get(url, headers=headers, params=params)
+    response = requests.get(url, headers=headers, params=params, timeout=TIMEOUT)
     if response.status_code == 200:
         userData = response.json()['data']
         if userData:
@@ -91,7 +93,7 @@ def getStreamerName(clientId, accessToken, streamerId):
         'Authorization': f'Bearer {accessToken}'
     }
     params = {'id': streamerId}
-    response = requests.get(url, headers=headers, params=params)
+    response = requests.get(url, headers=headers, params=params, timeout=TIMEOUT)
     if response.status_code == 200:
         userData = response.json()['data']
         if userData:
